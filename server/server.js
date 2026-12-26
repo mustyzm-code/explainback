@@ -10,7 +10,7 @@ app.get("/students", (req, res) => {
         message: "ExplainBack API is running!"+ " " + res.statusCode +" status code."
     });
 });
-
+ 
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
