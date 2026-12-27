@@ -4,7 +4,9 @@ const express = require("express");
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const router = require("./routes/authRoutes.js")
+const cookieParser= require("cookie-parser")
 app.use(express.json());
+app.use(cookieParser());
 app.use("/api/v1/auth", router)
 
 async function startServer(PORT){
