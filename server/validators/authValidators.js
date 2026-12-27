@@ -26,6 +26,22 @@ const registerValidation =[
         .withMessage("Password must not exceed 72 bytes")
 ];
 
+const loginValidation =[
+    body("email")
+    .trim()
+    .isEmail()
+    .withMessage("please enter a valid email address"),
+    body("password")
+    .isString()
+    .bail()
+    .notEmpty()
+    .withMessage("Password is required"),
+    body("rememberMe")
+    .optional()
+    .isBoolean()
+    .withMessage("Remember me must be a boolean")
+]
+
 const validateRequest=(req,res,next)=>{
     const errors = validationResult(req)
     if (!errors.isEmpty()){
@@ -43,4 +59,4 @@ const validateRequest=(req,res,next)=>{
     next()
 }
 
-module.exports={registerValidation, validateRequest}
+module.exports={loginValidation, registerValidation, validateRequest}

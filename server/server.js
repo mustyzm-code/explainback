@@ -3,9 +3,9 @@ const sequelize= require("./config/db.js")
 const express = require("express");
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
-
+const router = require("./routes/authRoutes.js")
 app.use(express.json());
-
+app.use("/api/v1/auth", router)
 
 async function startServer(PORT){
     try{
