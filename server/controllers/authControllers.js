@@ -75,7 +75,8 @@ const login = async (req, res) => {
     await AuthSession.create({
         userId: user.id,
         refreshTokenHash,
-        expiresAt
+        expiresAt,
+        rememberMe: rememberMe === true
     })
 
     res.cookie("refreshToken", refreshToken, {
@@ -149,6 +150,42 @@ const refresh = async (req, res) => {
             }
         });
     }
+
+    const newRefreshToken = crypto.randomBytes(32).toString("hex");
+    const newRefreshTokenHash = crypto
+    .createHash("sha256")
+    .update(newRefreshToken)
+    .digest("hex"); 
+
+    const [updatedCount] = await AuthSession.update(
+        { refreshTokenHash: newRefreshTokenHash },
+        {
+            where: {
+                id: session.id,
+                refreshTokenHash
+            }
+        }
+    );
+    
+    if (updatedCount === 0) {
+        return res.status(401).json({
+            success: false,
+            error: {
+                code: "INVALID_REFRESH_TOKEN",
+                message: "Refresh token is no longer valid"
+            }
+        });
+    }
+
+    res.cookie("refreshToken", newRefreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/api/v1/auth",
+        ...(session.rememberMe && {
+            maxAge: Math.max(0, new Date(session.expiresAt).getTime() - Date.now())
+        })
+    });
     const accessToken = jwt.sign({ sub: user.id }, process.env.JWT_SECRET, { expiresIn: "15m" })
     return res.status(200).json({
         success: true,

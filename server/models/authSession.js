@@ -22,7 +22,13 @@ const AuthSession = sequelize.define("AuthSession", {
     expiresAt: {
         type: DataTypes.DATE,
         allowNull: false
-    }
+    },
+
+    rememberMe: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false
+    },
 }, {
     tableName: "auth_sessions",
     underscored: true,
