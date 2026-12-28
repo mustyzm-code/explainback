@@ -164,8 +164,36 @@ const refresh = async (req, res) => {
     })
 
 };
+const logout = async (req, res) => {
+    const refreshToken = req.cookies.refreshToken;
+
+    if (refreshToken) {
+        const refreshTokenHash = crypto
+            .createHash("sha256")
+            .update(refreshToken)
+            .digest("hex");
+    
+        await AuthSession.destroy({
+            where: { refreshTokenHash }
+        });
+    }
+
+    res.clearCookie("refreshToken", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/api/v1/auth"
+    });
+
+    return res.status(200).json({
+        success:true,
+        data:{
+            message: "Logged out succesflly"
+        }
+
+    })
+};
 
 
 
-
-module.exports = { register, login, refresh}
+module.exports = { register, login, refresh, logout }
